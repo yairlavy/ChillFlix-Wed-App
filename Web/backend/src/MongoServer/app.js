@@ -9,7 +9,6 @@ app.use(cors());
 
 const customEnv = require('custom-env');
 customEnv.env(process.env.NODE_ENV, './config');
-console.log("CONNECTION_STRING: ", process.env.CONNECTION_STRING);
 console.log("PORT: ", process.env.PORT);
 
 const net = require('net');

@@ -1,5 +1,23 @@
 const User = require("../models/user");
 const Movie = require('../models/movie');
+const { hashPassword, verifyPassword } = require('./password');
+
+// The only fields a client may set. isAdmin, short_id and watchlist are never taken from a request.
+const EDITABLE_FIELDS = ['name', 'email', 'username', 'password', 'profilePicture'];
+
+const pickEditable = (data) => {
+  const picked = {};
+  for (const key of EDITABLE_FIELDS) {
+    if (data[key] === undefined) continue;
+    if (typeof data[key] !== 'string') throw new Error(`${key} must be text`);
+    picked[key] = data[key];
+  }
+  if (picked.password !== undefined) {
+    if (picked.password.length < 8) throw new Error('Password must be at least 8 characters');
+    picked.password = hashPassword(picked.password);
+  }
+  return picked;
+};
 
 // Function to generate a unique short ID
 const generateShortId = async (_id, type, modulo = 10000000) => {
@@ -31,7 +49,7 @@ const generateShortId = async (_id, type, modulo = 10000000) => {
 // Create a new user
 const createUser = async (userData) => {
   try {
-    const user = new User(userData);
+    const user = new User(pickEditable(userData));
 
     // generate the shortId
     const shortId = await generateShortId(user._id, User);
@@ -43,7 +61,7 @@ const createUser = async (userData) => {
 
   } catch (error) {
     if (error.code === 11000) {
-      throw new Error(error, "Username or email already exists");
+      throw new Error("Username or email already exists");
     }
     throw error;
   }
@@ -56,7 +74,13 @@ const findUserByUsername = async (username) => {
 
 // Find user by username and password
 const findUserByUsernameAndPassword = async (username, password) => {
-  return await User.findOne({ username, password });
+  const user = await User.findOne({ username });
+  if (!user || !verifyPassword(password, user.password)) return null;
+  if (!user.password.startsWith('scrypt$')) { // account from before passwords were hashed
+    user.password = hashPassword(password);
+    await user.save();
+  }
+  return user;
 };
 
 // Get user by ID
@@ -73,15 +97,14 @@ const getAllUsers = async () => {
 
 // Update user details
 const updateUserDetails = async (id, updates) => {
+  const allowed = pickEditable(updates);
   try {
     const user = await User.findById(id);
     if (!user) {
       throw new Error("User not found");
     }
 
-    Object.keys(updates).forEach((key) => {
-      user[key] = updates[key];
-    });
+    user.set(allowed);
 
     await user.save();
     return user;
@@ -136,5 +159,6 @@ module.exports = {
   findUserByUsernameAndPassword,
   addMovieToUser,
   removeMovieFromUser,
-  generateShortId
+  generateShortId,
+  pickEditable
 };

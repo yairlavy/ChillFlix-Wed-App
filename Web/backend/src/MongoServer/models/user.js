@@ -14,7 +14,9 @@ const userSchema = new mongoose.Schema({
     default: {}
   }
 }, 
-  { timestamps: true
+  { timestamps: true,
+  // Never send the password hash to a client
+  toJSON: { transform: (_doc, ret) => { delete ret.password; return ret; } }
 });
 
 module.exports = mongoose.model('User', userSchema);

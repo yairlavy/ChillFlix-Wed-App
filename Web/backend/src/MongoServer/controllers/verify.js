@@ -1,6 +1,6 @@
 const jwt = require('jsonwebtoken');
 const userService = require('../services/user');
-const secretKey = 'your_secret_key';
+const secretKey = require('../config-check').jwtSecret;
 
 async function verify(req, res, next) {
   const authHeader = req.headers['authorization'];

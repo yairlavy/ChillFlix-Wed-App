@@ -36,6 +36,9 @@ const getAllUsers = async (req, res) => {
 
 // Get user by ID
 const getUserById = async (req, res) => {
+  if (req.user.id !== req.params.id && !req.user.isAdmin) {
+    return res.status(403).json({ error: 'Not authorized to see this user' });
+  }
   try {
     const user = await userService.getUserById(req.params.id);
     if (!user) {
@@ -52,12 +55,12 @@ const updateUserDetails = async (req, res) => {
   if (req.user.id === req.params.id || req.user.isAdmin) {
     try {
       const updates = req.body;
+      if (updates.watchlist) {
+        return res.status(400).json({ error: 'Cannot add movies to the watchlist during user update' });
+      }
       const user = await userService.updateUserDetails(req.params.id, updates);
       if (!user) {
         return res.status(404).json({ error: 'User not found' });
-      }
-      if (updates.watchlist) {
-        return res.status(400).json({ error: 'Cannot add movies to the watchlist during user update' });
       }
       res.status(200).json({ message: 'User updated successfully', user });
     } catch (error) {

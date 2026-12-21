@@ -58,6 +58,10 @@ PORT=8181
 
 RECOMMEND_PORT=8081
 RECOMMEND_HOST="host.docker.internal"
+
+# At least 32 characters. The server does not start without it.
+# node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+JWT_SECRET=
 ```
 
 ### Running the Project

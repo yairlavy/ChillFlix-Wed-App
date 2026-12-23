@@ -63,7 +63,7 @@ const getAllPromotedCategories = async (req, res) => {
 
       // Filter out the movies that are already in the user's watchlist (watched movies)
       let unwatchedMovies = Movies.movieList.filter(
-        (movie) => !longIdsInWatchlist.includes(movie._id)
+        (movie) => !longIdsInWatchlist.some((id) => id.equals(movie._id)) // includes() never matches two ObjectId objects
       );
 
       // Randomize and select 20 unwatched movies

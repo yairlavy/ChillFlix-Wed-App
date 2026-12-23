@@ -122,7 +122,7 @@ const addMovieToUser = async (userId, shortId, movieId) => {
     const user = await User.findByIdAndUpdate(
       userId,
       { $set: { [`watchlist.${shortId}`]: movieId } },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!user) {
       throw new Error("User not found");
@@ -139,7 +139,7 @@ const removeMovieFromUser = async (userId, shortId) => {
     const user = await User.findByIdAndUpdate(
       userId,
       { $unset: { [`watchlist.${shortId}`]: "" } },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!user) {
       throw new Error("User not found");

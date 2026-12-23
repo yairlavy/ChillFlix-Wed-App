@@ -114,7 +114,7 @@ const updateMovie = async (id, movieData) => {
     const movie = await Movie.findByIdAndUpdate(
         id,
         { $set: movieData },  // Update the movie with movieData
-        { new: true, overwrite: true }  // Return updated document
+        { returnDocument: 'after', overwrite: true }  // Return updated document
     );
     await addNewCategories(movie.genres);
 
